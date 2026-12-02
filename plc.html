@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLC Simulator | TŠP Virtual Lab</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#e5edf7;font-family:Arial,sans-serif}
+header{background:#172a43;padding:20px 24px;border-bottom:1px solid #34465e}
+header h1{margin:0;font-size:23px}
+header p{margin:7px 0 0;color:#aabbd0;font-size:13px}
+main{max-width:1100px;margin:auto;padding:22px}
+.panel{background:#1b293c;border:1px solid #34465e;border-radius:12px;padding:20px;margin-bottom:18px}
+h2{font-size:17px;margin:0 0 16px}
+h3{font-size:14px;color:#aabbd0;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.status{background:#111e30;padding:14px;border-radius:9px}
+.status strong{display:block;font-size:21px;margin-top:8px}
+.small{font-size:12px;color:#9eafc5}
+.indicator{display:inline-block;width:11px;height:11px;border-radius:50%;background:#536276;margin-right:8px}
+.on{background:#25d477;box-shadow:0 0 10px #25d477}
+.off{background:#64748b}
+button{border:0;border-radius:7px;padding:12px 18px;font-weight:bold;cursor:pointer;color:white}
+button:active{transform:scale(.97)}
+.start{background:#168a50}
+.stop{background:#c43b45}
+.reset{background:#475569}
+.controls{display:flex;flex-wrap:wrap;gap:12px}
+.ladder{background:#111e30;border-radius:9px;padding:22px 12px;overflow-x:auto}
+.rung{display:flex;align-items:center;min-width:520px;gap:8px;height:100px}
+.rail{height:80px;width:5px;background:#a7b6c8;flex-shrink:0}
+.wire{height:3px;background:#64748b;flex:1;min-width:12px}
+.contact{border:2px solid #8193aa;padding:12px 8px;min-width:75px;text-align:center;border-radius:4px;font-size:13px;background:#1b293c}
+.contact.active{border-color:#25d477;color:#25d477;background:#173d35}
+.contact b{display:block;margin-bottom:6px}
+.coil{border:2px solid #8193aa;border-radius:50%;width:62px;height:62px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.coil.active{border-color:#25d477;color:#25d477;box-shadow:0 0 12px #25d477}
+footer{text-align:center;color:#718198;padding:20px;font-size:12px}
+a{color:#7db8ff}
+@media(max-width:600px){main{padding:12px}.panel{padding:14px}header{padding:18px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚡ TŠP VIRTUAL LAB | PLC SIMULATOR</h1>
+<p>Virtualni laboratorij Tehničke škole Požega</p>
+</header>
+
+<main>
+
+<div class="panel">
+<h2>Vježba 1 – Pokretanje elektromotora</h2>
+<p class="small">Upravljanje motorom pomoću START i STOP tipkala te funkcije samodržanja.</p>
+<div class="grid">
+<div class="status">
+<span class="small">Digitalni ulaz I0.0</span>
+<strong><span id="startLed" class="indicator off"></span>START</strong>
+<span id="startState" class="small">0 – neaktivan</span>
+</div>
+<div class="status">
+<span class="small">Digitalni ulaz I0.1</span>
+<strong><span id="stopLed" class="indicator on"></span>STOP</strong>
+<span id="stopState" class="small">1 – zatvoren krug</span>
+</div>
+<div class="status">
+<span class="small">Digitalni izlaz Q0.0</span>
+<strong><span id="motorLed" class="indicator off"></span>MOTOR</strong>
+<span id="motorState" class="small">0 – isključen</span>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Upravljačka ploča</h2>
+<p class="small">Pritisni tipkalo. Ulaz će se aktivirati na kratko, kao kod stvarnog tipkala.</p>
+<div class="controls">
+<button class="start" onclick="pressStart()">START</button>
+<button class="stop" onclick="pressStop()">STOP</button>
+<button class="reset" onclick="resetPLC()">RESET PLC</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>Ladder dijagram – mreža 1</h2>
+<div class="ladder">
+<div class="rung">
+<div class="rail"></div>
+<div class="wire"></div>
+<div id="stopContact" class="contact active">
+<b>I0.1</b>
+STOP<br>(NC)
+</div>
+<div class="wire"></div>
+<div class="contact" id="startContact">
+<b>I0.0</b>
+START<br>(NO)
+</div>
+<div class="wire"></div>
+<div class="contact" id="holdContact">
+<b>Q0.0</b>
+SAMODRŽANJE<br>(NO)
+</div>
+<div class="wire"></div>
+<div id="coil" class="coil"> ( ) </div>
+<div class="wire"></div>
+<div class="rail"></div>
+</div>
+<p class="small">Pojednostavljeni prikaz: START i pomoćni kontakt Q0.0 predstavljaju paralelnu granu. STOP je serijski kontakt.</p>
+</div>
+</div>
+
+<div class="panel">
+<h2>PLC – dijagnostika</h2>
+<div class="grid">
+<div class="status">
+<span class="small">Broj ciklusa PLC-a</span>
+<strong id="cycles">0</strong>
+</div>
+<div class="status">
+<span class="small">Stanje programa</span>
+<strong id="plcState" style="font-size:16px">RUN</strong>
+</div>
+</div>
+<p class="small" id="message" aria-live="polite">PLC spreman. Motor je isključen.</p>
+</div>
+
+<div class="panel">
+<h2>Zadatak za učenike</h2>
+<ol class="small" style="line-height:2">
+<li>Pokreni motor pritiskom na START.</li>
+<li>Otpusti START i provjeri ostaje li motor uključen.</li>
+<li>Pritisni STOP i provjeri stanje izlaza Q0.0.</li>
+<li>Objasni ulogu pomoćnog kontakta Q0.0.</li>
+</ol>
+</div>
+
+<p><a href="index.html">← Povratak na početnu stranicu</a></p>
+
+</main>
+
+<footer>TŠP Virtual Lab | Edukativni PLC simulator</footer>
+
+<script>
+let I00 = false;
+let I01 = true;
+let Q00 = false;
+let cycles = 0;
+let plcRunning = true;
+let startTimer = null;
+let stopTimer = null;
+
+function scan(){
+ if(!plcRunning) return;
+
+ // PLC logika: STOP AND (START OR SAMODRŽANJE)
+ Q00 = I01 && (I00 || Q00);
+ cycles++;
+
+ render();
+}
+
+function render(){
+ document.getElementById("startLed").className =
+ "indicator " + (I00 ? "on" : "off");
+
+ document.getElementById("stopLed").className =
+ "indicator " + (I01 ? "on" : "off");
+
+ document.getElementById("motorLed").className =
+ "indicator " + (Q00 ? "on" : "off");
+
+ document.getElementById("startState").textContent =
+ I00 ? "1 – aktivan" : "0 – neaktivan";
+
+ document.getElementById("stopState").textContent =
+ I01 ? "1 – zatvoren krug" : "0 – otvoren krug";
+
+ document.getElementById("motorState").textContent =
+ Q00 ? "1 – uključen" : "0 – isključen";
+
+ document.getElementById("startContact").className =
+ "contact " + (I00 ? "active" : "");
+
+ document.getElementById("stopContact").className =
+ "contact " + (I01 ? "active" : "");
+
+ document.getElementById("holdContact").className =
+ "contact " + (Q00 ? "active" : "");
+
+ document.getElementById("coil").className =
+ "coil " + (Q00 ? "active" : "");
+
+ document.getElementById("cycles").textContent = cycles;
+}
+
+function pressStart(){
+ if(!plcRunning) return;
+ clearTimeout(startTimer);
+ I00 = true;
+ scan();
+ document.getElementById("message").textContent =
+ "START pritisnut – PLC obrađuje ulaz I0.0.";
+ startTimer = setTimeout(()=>{
+   I00 = false;
+   scan();
+   document.getElementById("message").textContent =
+   "START otpušten – provjeri funkciju samodržanja.";
+ },500);
+}
+
+function pressStop(){
+ if(!plcRunning) return;
+ clearTimeout(stopTimer);
+ I01 = false;
+ scan();
+ document.getElementById("message").textContent =
+ "STOP pritisnut – prekinut upravljački krug.";
+ stopTimer = setTimeout(()=>{
+   I01 = true;
+   scan();
+   document.getElementById("message").textContent =
+   "STOP otpušten – upravljački krug ponovno je zatvoren.";
+ },500);
+}
+
+function resetPLC(){
+ clearTimeout(startTimer);
+ clearTimeout(stopTimer);
+ I00 = false;
+ I01 = true;
+ Q00 = false;
+ cycles = 0;
+ render();
+ document.getElementById("message").textContent =
+ "PLC resetiran. Motor je isključen.";
+}
+
+render();
+setInterval(scan,100);
+</script>
+</body>
+</html>
