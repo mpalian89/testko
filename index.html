@@ -1,1 +1,121 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TŠP Virtual Lab</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #172b45;
+}
+header {
+  background: #142b45;
+  color: white;
+  padding: 35px 20px;
+  text-align: center;
+}
+header h1 { margin: 0; font-size: 32px; }
+header p { color: #cbd5e1; }
+nav {
+  background: #203d5c;
+  padding: 14px;
+  text-align: center;
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 15px;
+}
+main {
+  max-width: 1100px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+h2 { margin-bottom: 20px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+  gap: 20px;
+}
+.card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px #00000010;
+}
+.card h3 { margin-top: 0; }
+.card p { color: #64748b; line-height: 1.5; }
+.card a {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #64748b;
+}
+</style>
+</head>
+<body>
 
+<header>
+  <h1>TŠP VIRTUAL LAB</h1>
+  <p>Virtualni laboratorij Tehničke škole Požega</p>
+</header>
+
+<nav>
+  <a href="#">Početna</a>
+  <a href="#simulatori">Simulatori</a>
+  <a href="#materijali">Materijali</a>
+</nav>
+
+<main>
+  <h2>Dobro došli u virtualni laboratorij!</h2>
+  <p>Učite, eksperimentirajte i provjerite svoje znanje kroz interaktivne simulacije.</p>
+
+  <h2 id="simulatori">Virtualni simulatori</h2>
+
+  <div class="grid">
+    <div class="card">
+      <h3>PLC simulator</h3>
+      <p>Digitalni ulazi, izlazi, releji, timere i Ladder logika.</p>
+      <a href="#">Otvori simulator</a>
+    </div>
+
+    <div class="card">
+      <h3>Arduino simulator</h3>
+      <p>Programiranje Arduina i simulacija elektroničkih sklopova.</p>
+      <a href="#">Otvori simulator</a>
+    </div>
+
+    <div class="card">
+      <h3>Digitalna elektronika</h3>
+      <p>Logička vrata, kombinacijski i sekvencijski sklopovi.</p>
+      <a href="#">Otvori simulator</a>
+    </div>
+
+    <div class="card">
+      <h3>Računalne mreže</h3>
+      <p>Učenje i eksperimentiranje s računalnim mrežama.</p>
+      <a href="#">Otvori simulator</a>
+    </div>
+  </div>
+
+  <h2 id="materijali" style="margin-top:40px">Nastavni materijali</h2>
+  <p>Mjesto za laboratorijske vježbe, skripte, zadatke i primjere programskog koda.</p>
+</main>
+
+<footer>
+  Tehnička škola Požega | TŠP Virtual Lab
+</footer>
+
+</body>
+</html>
